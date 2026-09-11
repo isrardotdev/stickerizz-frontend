@@ -1,4 +1,4 @@
-import { apiClient } from './client'
+import { apiClient, apiRequest } from './client'
 
 export type DesignListItem = {
   id: string
@@ -16,33 +16,32 @@ export type DesignRecord = {
   sourceTemplateId: string | null
 }
 
-export const listDesigns = async () => {
-  const response = await apiClient.get<{ designs: DesignListItem[] }>('/api/designs')
-  return response.data.designs
-}
+export const listDesigns = () =>
+  apiRequest(async () => {
+    const response = await apiClient.get<{ designs: DesignListItem[] }>('/api/designs')
+    return response.data.designs
+  }, 'Failed to load designs. Please try again.')
 
-export const getDesign = async (id: string) => {
-  const response = await apiClient.get<{ design: DesignRecord }>(`/api/designs/${id}`)
-  return response.data.design
-}
+export const getDesign = (id: string) =>
+  apiRequest(async () => {
+    const response = await apiClient.get<{ design: DesignRecord }>(`/api/designs/${id}`)
+    return response.data.design
+  }, 'Failed to load design. Please try again.')
 
-export const createDesign = async (input: {
+export const createDesign = (input: {
   canvasData: unknown
   previewUrl: string
   sourceTemplateId?: string
-}) => {
-  const response = await apiClient.post<{ design: { id: string; title: string | null; previewUrl: string } }>(
-    '/api/designs',
-    input
-  )
-  return response.data.design
-}
+}) =>
+  apiRequest(async () => {
+    const response = await apiClient.post<{
+      design: { id: string; title: string | null; previewUrl: string }
+    }>('/api/designs', input)
+    return response.data.design
+  }, 'Save failed. Please try again.')
 
-export const updateDesign = async (
-  id: string,
-  input: { canvasData: unknown; previewUrl: string }
-) => {
-  const response = await apiClient.put<{ design: DesignRecord }>(`/api/designs/${id}`, input)
-  return response.data.design
-}
-
+export const updateDesign = (id: string, input: { canvasData: unknown; previewUrl: string }) =>
+  apiRequest(async () => {
+    const response = await apiClient.put<{ design: DesignRecord }>(`/api/designs/${id}`, input)
+    return response.data.design
+  }, 'Save failed. Please try again.')

@@ -1,4 +1,4 @@
-import { apiClient } from './client'
+import { apiClient, apiRequest } from './client'
 
 export type SavedSticker = {
   id: string
@@ -13,12 +13,13 @@ export type SavedSticker = {
   createdAt: string
 }
 
-export const listStickers = async () => {
-  const response = await apiClient.get<{ stickers: SavedSticker[] }>('/api/stickers')
-  return response.data.stickers
-}
+export const listStickers = () =>
+  apiRequest(async () => {
+    const response = await apiClient.get<{ stickers: SavedSticker[] }>('/api/stickers')
+    return response.data.stickers
+  }, 'Failed to load stickers. Please try again.')
 
-export const createSticker = async (payload: {
+export const createSticker = (payload: {
   designId?: string
   imageUrl: string
   imagePublicId: string
@@ -27,14 +28,13 @@ export const createSticker = async (payload: {
   widthMm?: number
   heightMm?: number
   bytes?: number
-}) => {
-  const response = await apiClient.post<{ sticker: SavedSticker }>(
-    '/api/stickers',
-    payload
-  )
-  return response.data.sticker
-}
+}) =>
+  apiRequest(async () => {
+    const response = await apiClient.post<{ sticker: SavedSticker }>('/api/stickers', payload)
+    return response.data.sticker
+  }, 'Unable to save sticker. Please try again.')
 
-export const deleteSticker = async (id: string) => {
-  await apiClient.delete(`/api/stickers/${id}`)
-}
+export const deleteSticker = (id: string) =>
+  apiRequest(async () => {
+    await apiClient.delete(`/api/stickers/${id}`)
+  }, 'Unable to delete sticker. Please try again.')

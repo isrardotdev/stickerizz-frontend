@@ -1,4 +1,4 @@
-import { apiClient } from './client'
+import { apiClient, apiRequest } from './client'
 
 export type TemplateListItem = {
   id: string
@@ -14,13 +14,14 @@ export type TemplateRecord = {
   previewUrl: string
 }
 
-export const listTemplates = async () => {
-  const response = await apiClient.get<{ templates: TemplateListItem[] }>('/api/templates')
-  return response.data.templates
-}
+export const listTemplates = () =>
+  apiRequest(async () => {
+    const response = await apiClient.get<{ templates: TemplateListItem[] }>('/api/templates')
+    return response.data.templates
+  }, 'Failed to load templates. Please try again.')
 
-export const getTemplate = async (id: string) => {
-  const response = await apiClient.get<{ template: TemplateRecord }>(`/api/templates/${id}`)
-  return response.data.template
-}
-
+export const getTemplate = (id: string) =>
+  apiRequest(async () => {
+    const response = await apiClient.get<{ template: TemplateRecord }>(`/api/templates/${id}`)
+    return response.data.template
+  }, 'Failed to load template. Please try again.')

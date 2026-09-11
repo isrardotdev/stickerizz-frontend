@@ -1,4 +1,4 @@
-import { apiClient } from './client'
+import { apiClient, apiRequest } from './client'
 
 export type Address = {
   id: string
@@ -30,26 +30,31 @@ export type AddressInput = {
   isDefault?: boolean
 }
 
-export const listAddresses = async () => {
-  const response = await apiClient.get<Address[]>('/api/addresses')
-  return response.data
-}
+export const listAddresses = () =>
+  apiRequest(async () => {
+    const response = await apiClient.get<Address[]>('/api/addresses')
+    return response.data
+  }, 'Failed to load addresses. Please try again.')
 
-export const createAddress = async (input: AddressInput) => {
-  const response = await apiClient.post<Address>('/api/addresses', input)
-  return response.data
-}
+export const createAddress = (input: AddressInput) =>
+  apiRequest(async () => {
+    const response = await apiClient.post<Address>('/api/addresses', input)
+    return response.data
+  }, 'Unable to save address. Please try again.')
 
-export const updateAddress = async (addressId: string, input: AddressInput) => {
-  const response = await apiClient.put<Address>(`/api/addresses/${addressId}`, input)
-  return response.data
-}
+export const updateAddress = (addressId: string, input: AddressInput) =>
+  apiRequest(async () => {
+    const response = await apiClient.put<Address>(`/api/addresses/${addressId}`, input)
+    return response.data
+  }, 'Unable to update address. Please try again.')
 
-export const deleteAddress = async (addressId: string) => {
-  await apiClient.delete(`/api/addresses/${addressId}`)
-}
+export const deleteAddress = (addressId: string) =>
+  apiRequest(async () => {
+    await apiClient.delete(`/api/addresses/${addressId}`)
+  }, 'Unable to delete address. Please try again.')
 
-export const setDefaultAddress = async (addressId: string) => {
-  const response = await apiClient.post<Address>(`/api/addresses/${addressId}/set-default`, undefined)
-  return response.data
-}
+export const setDefaultAddress = (addressId: string) =>
+  apiRequest(async () => {
+    const response = await apiClient.post<Address>(`/api/addresses/${addressId}/set-default`, undefined)
+    return response.data
+  }, 'Unable to set default address. Please try again.')
